@@ -1,6 +1,18 @@
-# Explained privacy and permissions
+# Your reading, with your permission.
 
-Updated 2026-11-02. This policy covers **extension-wasm-offline version 0.2.1 (the current official API edition), the earlier API edition 0.2.1**, the legacy Explained, Explained Yellow and extension-wasm-offline version 0.1.5 editions, and the public Explained website. Version-specific differences are identified below. The maintainer is the independent Explained project under the GitHub account yiqin-CodeWizard. Explained is not affiliated with DeepSeek or Google.
+Explained · Explained Yellow · extension-wasm-offline
+
+Updated 2026-12-26. This policy covers **Explained API editions 0.2.3, 0.2.1 and 0.2.0**, the legacy Explained, Explained Yellow and extension-wasm-offline version 0.1.5 editions, and the public Explained website. Version-specific differences are identified below. The maintainer is the independent Explained project under the GitHub account yiqin-CodeWizard. Explained is not affiliated with DeepSeek or Google.
+
+## How API edition 0.2.3 remembers your DeepSeek key
+
+By default, Explained keeps your key in memory for the current Chrome session. Restarting Chrome or disabling, reloading or updating the extension clears that session key. No old plaintext key is imported.
+
+When you select **Remember API key on this device** and save, Explained keeps an encrypted copy in the extension’s IndexedDB database in this Chrome profile. The copy survives restarts and updates of the same extension. Explained uses AES-GCM and stores the ciphertext, initialization vector and a non-exportable Web Crypto key together. Explained does not sync this record across devices. Anyone who controls your browser profile or extension may be able to use the key. Enable this option only on a private device.
+
+To switch back to session-only storage, clear the checkbox and save. This revalidates your key with DeepSeek and deletes the saved copy on success. To remove both copies immediately, choose **Forget API key** in API settings and confirm. This works offline. It does not revoke the key at DeepSeek or erase older backups. Revoke a compromised key through DeepSeek.
+
+The same reading permissions and network practices described below for 0.2.1 apply to 0.2.3. The background sends the key to DeepSeek for API authentication. Reading pages and the developer do not receive it.
 
 ## What you enable
 
@@ -40,12 +52,12 @@ The website-side script creates a chat session, obtains a fresh computation chal
 
 ## Version-specific computation
 
-| Edition shown in Chrome | How challenge computation runs | Additional permission |
-| --- | --- | --- |
-| extension-wasm-offline 0.2.1, official API edition | No challenge computation or WASM. Packaged JavaScript calls official DeepSeek APIs with the user's key. | None beyond storage and HTTP/HTTPS site access |
-| Explained 0.1.5 | A worker in the DeepSeek page downloads and executes the official website WASM asset from DeepSeek's website or fe-static.deepseek.com. The asset request omits credentials. | None beyond storage and HTTP/HTTPS site access |
-| Explained Yellow 0.1.5 | Same website-side remote WASM flow as Explained; its appearance and independent settings differ. | None beyond storage and HTTP/HTTPS site access |
-| extension-wasm-offline 0.1.5 | A hidden extension offscreen document starts a static worker and loads only the pinned WASM bundled with the extension. The worker verifies the file's SHA-256. There is no remote module download, remote fallback or automatic module update. | offscreen |
+| Edition shown in Chrome                            | How challenge computation runs                                                                                                                                                                                                                  | Additional permission                          |
+|----------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------|
+| extension-wasm-offline 0.2.1, official API edition | No challenge computation or WASM. Packaged JavaScript calls official DeepSeek APIs with the user's key.                                                                                                                                         | None beyond storage and HTTP/HTTPS site access |
+| Explained 0.1.5                                    | A worker in the DeepSeek page downloads and executes the official website WASM asset from DeepSeek's website or fe-static.deepseek.com. The asset request omits credentials.                                                                    | None beyond storage and HTTP/HTTPS site access |
+| Explained Yellow 0.1.5                             | Same website-side remote WASM flow as Explained; its appearance and independent settings differ.                                                                                                                                                | None beyond storage and HTTP/HTTPS site access |
+| extension-wasm-offline 0.1.5                       | A hidden extension offscreen document starts a static worker and loads only the pinned WASM bundled with the extension. The worker verifies the file's SHA-256. There is no remote module download, remote fallback or automatic module update. | offscreen                                      |
 
 For **legacy extension-wasm-offline 0.1.5 only**, the challenge algorithm, hash, salt, expiry and difficulty, plus internal task identifiers and the numeric answer, cross the extension's local computation messages. Chat text, account tokens, cookies, chat-session IDs and challenge signatures are not sent to the calculation host. A computation worker is terminated after completion, cancellation or timeout. This description does not represent the legacy third-party module as MIT-licensed or as authorized for public redistribution; its provenance and unresolved licensing status are documented separately. That module is absent from the API editions.
 
@@ -59,16 +71,16 @@ DeepSeek independently processes and may retain submitted prompts, answers, sear
 
 ## Storage and retention
 
-| Information | Where it is handled and retained |
-| --- | --- |
-| Enabled/consent state, language, layout, context preference and chosen paused hostnames | Chrome extension local storage until changed, cleared or the extension is removed. These settings are not synced by the extension. |
-| User-supplied API key, current API edition 0.2.1 | Trusted, in-memory Chrome extension session storage only. Retained during worker suspension; cleared on browser restart or extension disable/reload/update. Not written to local or sync storage. |
-| User-supplied API key, earlier API edition 0.2.0 | Unencrypted local storage in that older edition. 0.2.1 deletes the old entry without adopting it; old packages and backups are not changed retroactively. |
-| Dedicated DeepSeek connection-tab ID, legacy website editions only | Chrome extension session storage; it is not carried across a browser restart. |
-| Selection, nearby text, prompts, answers, sources and request state | Temporary memory in the relevant reading page, website bridge and task contexts, until cleared, replaced or those contexts close. Closing a card clears its selected text/context and current answer cache; no lookup-history database is written. |
-| Existing website token and cookies, legacy website editions only | DeepSeek's own browser storage and website request context, governed by logout, website settings and browser-data controls. They are not copied into extension storage. API edition 0.2.1 does not use them. |
-| Local computation inputs and numeric result in extension-wasm-offline 0.1.5 only | Transient task memory, with no persistent solver history; the computation worker is terminated when its task finishes or is cancelled or times out. Absent from the API editions. |
-| Submitted prompts, answers and chats at DeepSeek | Retained according to DeepSeek's policy and account controls; no deletion period is guaranteed by Explained. |
+| Information                                                                             | Where it is handled and retained                                                                                                                                                                                                                   |
+|-----------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Enabled/consent state, language, layout, context preference and chosen paused hostnames | Chrome extension local storage until changed, cleared or the extension is removed. These settings are not synced by the extension.                                                                                                                 |
+| User-supplied API key, current API edition 0.2.1                                        | Trusted, in-memory Chrome extension session storage only. Retained during worker suspension; cleared on browser restart or extension disable/reload/update. Not written to local or sync storage.                                                  |
+| User-supplied API key, earlier API edition 0.2.0                                        | Unencrypted local storage in that older edition. 0.2.1 deletes the old entry without adopting it; old packages and backups are not changed retroactively.                                                                                          |
+| Dedicated DeepSeek connection-tab ID, legacy website editions only                      | Chrome extension session storage; it is not carried across a browser restart.                                                                                                                                                                      |
+| Selection, nearby text, prompts, answers, sources and request state                     | Temporary memory in the relevant reading page, website bridge and task contexts, until cleared, replaced or those contexts close. Closing a card clears its selected text/context and current answer cache; no lookup-history database is written. |
+| Existing website token and cookies, legacy website editions only                        | DeepSeek's own browser storage and website request context, governed by logout, website settings and browser-data controls. They are not copied into extension storage. API edition 0.2.1 does not use them.                                       |
+| Local computation inputs and numeric result in extension-wasm-offline 0.1.5 only        | Transient task memory, with no persistent solver history; the computation worker is terminated when its task finishes or is cancelled or times out. Absent from the API editions.                                                                  |
+| Submitted prompts, answers and chats at DeepSeek                                        | Retained according to DeepSeek's policy and account controls; no deletion period is guaranteed by Explained.                                                                                                                                       |
 
 ## Permissions and their purposes
 
@@ -94,4 +106,4 @@ The maintainer can be contacted through [Explained support](https://github.com/y
 
 The static Explained website does not run lookups, use an account system, set analytics cookies or include advertising. Language, article and welcome choices can be carried in its URL. Its illustrative examples are labeled; opening one does not contact DeepSeek. The installed extension follows its edition's data flows above when you enable and trigger a lookup. The optional practice article and original-source links contact their host websites when opened.
 
-GitHub Pages hosts the website, resources and intended downloads. GitHub receives ordinary web-request information, including IP addresses and browser headers, under [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Links to article sources, DeepSeek, GitHub or other external websites are handled under those services' policies when you open them. This policy is linked from the website and extension setup/settings; material changes will be disclosed in the product before a changed data use begins.
+UTOPIA FT hosts the reading practice on Vercel. GitHub Pages serves legacy setup redirects. Each host receives ordinary request data such as IP addresses and browser headers when you open its links. GitHub receives ordinary web-request information, including IP addresses and browser headers, under [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Links to article sources, DeepSeek, GitHub or other external websites are handled under those services' policies when you open them. This policy is linked from the website and extension setup/settings; material changes will be disclosed in the product before a changed data use begins.
